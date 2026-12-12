@@ -4,28 +4,30 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
 
-    Rigidbody2D rigid;
-    InputAction moveAction;
-    public float speed = 0.5F;
-    float[] bounds = { 10, 4 };
+    private Rigidbody2D rigid;
+    public InputActionReference movement;
+
+
+    public float speed = 10F;
+    public Rigidbody2D camera;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        moveAction = InputSystem.actions.FindAction("Move");
         rigid = GetComponent<Rigidbody2D>();
     }
 
     // Update is called once per frame
     void FixedUpdate()
     {
-        Vector2 movement = moveAction.ReadValue<Vector2>();
-        Vector2 newPosition = rigid.position + movement * speed;
+        Vector2 displacement = movement.action.ReadValue<Vector2>().normalized;
+        move(displacement);
+    }
 
-        if (newPosition.x > bounds[0] * -1 && newPosition.x < bounds[0] &&
-            newPosition.y > bounds[1] * -1 && newPosition.y < bounds[1])
-        {
-            rigid.position = newPosition;
-        }
+    void move(Vector2 displacement)
+    {
+        Vector2 newPosition = rigid.position + displacement * speed;
+        rigid.linearVelocity  = displacement * speed;
+        camera.position = rigid.position;
     }
 }
